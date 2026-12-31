@@ -13,48 +13,30 @@ This guide covers deployment procedures for the my-website project on Cloudflare
 
 ### Production
 
-- **URL:** https://my-website.pages.dev
+- **URL:** https://drobnik.dev
+- **Pages address:** https://my-website-28k.pages.dev
+- **Pages project:** `my-website` (the subdomain has a `-28k` suffix; `my-website.pages.dev` is not this site)
 - **Branch:** `main`
-- **Auto-deploy:** Enabled (on push to main)
 
 ### Preview
 
-- **URL:** Generated per PR (e.g., `abc123.my-website.pages.dev`)
-- **Branches:** All feature branches
-- **Auto-deploy:** Enabled (on push to PR branch)
+- **URL:** Generated per deployment (e.g., `abc123.my-website-28k.pages.dev`), linked from the pull request
+- **Branches:** Pull request branches
 
 ## Automated Deployment (Recommended)
 
-Deployments happen automatically via GitHub Actions when you push to `main`:
+Cloudflare's Git integration builds and deploys the repository on every push. Merging to `main` publishes to production.
 
-```bash
-git checkout main
-git pull origin main
-git merge feature/my-feature
-git push origin main
-```
+It does **not** run tests or D1 migrations:
 
-**Pipeline steps:**
+- Tests run separately in GitHub Actions (`test.yml`) and do not block the deployment.
+- Apply new migrations yourself with `npm run db:migrate:prod`.
 
-1. ✅ Run API unit tests
-2. ✅ Build frontend
-3. ✅ Run E2E smoke tests
-4. ✅ Apply D1 migrations
-5. ✅ Deploy to Cloudflare Pages
-6. ✅ Health check
-
-**Duration:** ~3-5 minutes
+The repository also has a `Deploy` workflow (`.github/workflows/deploy.yml`) that would deploy and migrate from GitHub Actions. It is currently failing, so do not rely on it.
 
 ### Monitoring Deployment
 
-Watch progress in GitHub Actions:
-
-```
-https://github.com/kejw05/kejw-page/actions
-```
-
-Or get notified via GitHub:
-- Settings → Notifications → Actions → Enable
+Check the **Cloudflare Pages** check on the commit, or Cloudflare Dashboard → Workers & Pages → `my-website` → Deployments.
 
 ## Manual Deployment
 
@@ -90,20 +72,20 @@ npm run build
 # 3. Apply migrations (if needed)
 npm run db:migrate:prod
 
-# 4. Deploy to Cloudflare Pages
+# 4. Deploy to Cloudflare Pages (production when run from main)
 wrangler pages deploy dist --project-name=my-website
 
 # 5. Verify deployment
-curl https://my-website.pages.dev/api/health
+curl https://drobnik.dev/api/health
 ```
 
 ## Database Migrations
 
 ### Applying Migrations
 
-**Automatic (via CI/CD):**
+**Automatic:**
 
-Migrations run automatically during deployment.
+The Cloudflare deployment does not apply migrations. Only the `Deploy` workflow does, and it is currently failing.
 
 **Manual:**
 
@@ -218,8 +200,8 @@ export async function onRequest(context) {
 After deployment, verify bindings work:
 
 ```bash
-curl https://my-website.pages.dev/api/health
-curl https://my-website.pages.dev/api/destinations
+curl https://drobnik.dev/api/health
+curl https://drobnik.dev/api/destinations
 ```
 
 ## Rollback
@@ -254,7 +236,7 @@ After deployment:
 ### Health Check
 
 ```bash
-curl https://my-website.pages.dev/api/health
+curl https://drobnik.dev/api/health
 ```
 
 Expected response:
@@ -318,20 +300,9 @@ Static assets are cached at the edge. To bust cache:
 
 ## Troubleshooting
 
-### Deployment fails in CI
+### Deployment fails
 
-Check GitHub Actions logs:
-
-```
-https://github.com/kejw05/kejw-page/actions
-```
-
-Common issues:
-
-- Tests failing → Fix tests first
-- Migration error → Test migration locally
-- Build error → Run `npm run build` locally
-- Wrangler auth error → Check GitHub secrets
+Open the build log from the **Cloudflare Pages** check on the commit. Run `npm run build` locally to reproduce build errors.
 
 ### API returns 500 errors
 
@@ -376,25 +347,24 @@ CODECOV_TOKEN              # (Optional) For coverage reports
 
 **`.github/workflows/test.yml`**
 
-Runs on every PR:
-- API unit tests
+Runs on pull requests and pushes to `main`:
+- API integration tests
 - E2E smoke tests
 - Lint checks
 
 **`.github/workflows/deploy.yml`**
 
-Runs on push to main:
-- All tests
+Runs on push to `main` (currently failing):
+- Build and deploy
 - Migrations
-- Deployment
 - Health check
 
 ## Local Development vs Production
 
 | Feature | Local | Production |
 |---------|-------|------------|
-| Frontend | http://localhost:5173 | https://my-website.pages.dev |
-| API | http://localhost:8788 | https://my-website.pages.dev/api |
+| Frontend | http://localhost:5173 | https://drobnik.dev |
+| API | http://localhost:8788 | https://drobnik.dev/api |
 | Database | Local SQLite | Cloudflare D1 |
 | Storage | Local filesystem | Cloudflare R2 |
 | Auth | Test API key | Production API key |
@@ -408,9 +378,4 @@ Runs on push to main:
 - [D1](https://developers.cloudflare.com/d1/)
 - [R2](https://developers.cloudflare.com/r2/)
 
-**Repository Issues:** https://github.com/kejw05/kejw-page/issues
-
----
-
-**Last Updated:** 2024-03-23  
-**Owner:** @kejw05
+**Repository Issues:** https://github.com/drobnikj/my-website/issues

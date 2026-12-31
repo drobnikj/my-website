@@ -45,13 +45,13 @@ After configuring and deploying:
 
 1. **Check D1 binding:**
    ```bash
-   curl https://YOUR-DEPLOYMENT.pages.dev/api/destinations
+   curl https://my-website-28k.pages.dev/api/destinations
    ```
    Should return JSON with destinations data, not an error about missing DB binding.
 
 2. **Check R2 binding:**
    ```bash
-   curl https://YOUR-DEPLOYMENT.pages.dev/api/images/DJI_0006.webp
+   curl https://my-website-28k.pages.dev/api/images/DJI_0006.webp
    ```
    Should return image data (content-type: image/webp), not HTML or 500 error.
 

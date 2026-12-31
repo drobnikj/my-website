@@ -2,6 +2,8 @@
 
 Personal travel photography website with dynamic photo management powered by Cloudflare Workers, D1 database, and R2 storage.
 
+**Live:** https://drobnik.dev (Cloudflare Pages address: https://my-website-28k.pages.dev)
+
 ## Architecture
 
 - **Frontend:** React + TypeScript + Vite
@@ -204,55 +206,13 @@ All endpoints support CORS and include proper error handling.
 
 ## Production Deployment
 
-### Cloudflare Pages (Frontend + API)
+The site (frontend + API) is a single Cloudflare Pages project named `my-website`, running at https://drobnik.dev and https://my-website-28k.pages.dev.
 
-The entire application (frontend + API) is deployed as a single Cloudflare Pages project.
+Cloudflare's Git integration builds and deploys it: a push to `main` goes to production, and pull requests get preview URLs. The D1 binding (`DB` → `my-website-db`) and R2 binding (`PHOTOS` → `my-website-photos`) are configured in the Cloudflare dashboard.
 
-**⚠️  Important:** The production bindings in `wrangler.toml` are commented out by default to prevent failed deployments. Before deploying to production, you must set up the Cloudflare resources:
+D1 migrations are not applied by that deployment. Run `npm run db:migrate:prod` when a change adds one.
 
-1. **Create D1 database:**
-
-   ```bash
-   wrangler d1 create my-website-db
-   ```
-
-   This will output a `database_id`. Save it.
-
-2. **Create R2 bucket:**
-
-   ```bash
-   wrangler r2 bucket create my-website-photos
-   ```
-
-3. **Update `wrangler.toml`:**
-
-   Uncomment the production bindings and replace `REPLACE_WITH_ACTUAL_DATABASE_ID` with your actual database ID from step 1.
-
-4. **Run migrations:**
-
-   ```bash
-   npm run db:migrate:prod
-   ```
-
-5. **Configure bindings in Cloudflare dashboard:**
-
-   Go to your Pages project > Settings > Functions and add:
-   - **D1 binding:** Variable name `DB`, select `my-website-db`
-   - **R2 binding:** Variable name `PHOTOS`, select `my-website-photos`
-
-6. **Upload photos to R2:**
-
-   Upload your photo files to the R2 bucket (full, thumb, and blur versions).
-
-7. **Deploy to Cloudflare Pages:**
-
-   ```bash
-   npm run deploy
-   ```
-
-   Or connect your GitHub repo to Cloudflare Pages for automatic deployments on push.
-
-**GitHub Auto-Deploy:** If you connect your repo to Cloudflare Pages, it will auto-deploy on push. Make sure you've completed the setup above (especially step 5: bindings configuration) before the first deployment.
+See the [Deployment Guide](./docs/DEPLOYMENT.md) for details and [Cloudflare Setup](./CLOUDFLARE_SETUP.md) for the bindings.
 
 ## Project Structure
 

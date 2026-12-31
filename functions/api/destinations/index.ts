@@ -5,6 +5,8 @@
  *  - continent: filter by continent
  */
 
+import { toImageUrl } from '../../lib/imageUrl';
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -105,9 +107,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         // Convert R2 keys to full URLs
         const photosWithUrls = (photos.results as PhotoRecord[]).map((photo) => ({
           ...photo,
-          full_url: `/api/images/${photo.full_url}`,
-          thumb_url: `/api/images/${photo.thumb_url}`,
-          blur_url: photo.blur_url ? `/api/images/${photo.blur_url}` : null,
+          full_url: toImageUrl(photo.full_url),
+          thumb_url: toImageUrl(photo.thumb_url),
+          blur_url: photo.blur_url ? toImageUrl(photo.blur_url) : null,
         }));
 
         return {

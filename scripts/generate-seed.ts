@@ -2,7 +2,7 @@
  * Generate seed SQL file from travels.ts data
  * This avoids the import.meta.env issue by running in Node
  *
- * Usage: tsx scripts/generate-seed.ts > migrations/seed.sql
+ * Usage: tsx scripts/generate-seed.ts > .wrangler/seed.sql
  */
 
 // Inline the travel data to avoid Vite imports

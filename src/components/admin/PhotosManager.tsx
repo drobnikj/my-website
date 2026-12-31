@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { adminFetch } from '../../api/admin';
+import { resizeImage } from '../../api/resizeImage';
 import './PhotosManager.css';
 
 interface Photo {
@@ -61,15 +63,19 @@ export default function PhotosManager() {
 
     try {
       setLoading(true);
-      const response = await fetch(`/api/destinations/${selectedDestination}`);
-      if (!response.ok) throw new Error('Failed to fetch photos');
+      const response = await adminFetch(`/admin/photos?destination_id=${selectedDestination}`);
       const result = await response.json();
-      setPhotos(result.data.photos || []);
+      setPhotos(result.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
     }
+  };
+
+  const invalidatePublicData = () => {
+    queryClient.invalidateQueries({ queryKey: ['destinations'] });
+    queryClient.invalidateQueries({ queryKey: ['destination', selectedDestination] });
   };
 
   const handleDrag = (e: React.DragEvent) => {
@@ -104,39 +110,36 @@ export default function PhotosManager() {
       return;
     }
 
+    let sortOrder = Math.max(-1, ...photos.map(p => p.sort_order)) + 1;
     for (const file of files) {
       if (!file.type.startsWith('image/')) {
         setError(`${file.name} is not an image file`);
         continue;
       }
 
-      await uploadPhoto(file);
+      await uploadPhoto(file, sortOrder++);
     }
   };
 
-  const uploadPhoto = async (file: File) => {
+  const uploadPhoto = async (file: File, sortOrder: number) => {
     setUploading(true);
     setError(null);
 
     try {
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('image', await resizeImage(file, 2560), 'photo.jpg');
+      formData.append('thumb', await resizeImage(file, 600), 'thumb.jpg');
       formData.append('destination_id', selectedDestination);
-      formData.append('sort_order', '0');
+      formData.append('sort_order', String(sortOrder));
       formData.append('is_visible', 'true');
 
-      const response = await fetch('/admin/photos/upload', {
+      await adminFetch('/admin/photos/upload', {
         method: 'POST',
         body: formData,
       });
 
-      if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.error || 'Upload failed');
-      }
-
       await fetchPhotos();
-      queryClient.invalidateQueries({ queryKey: ['destinations', selectedDestination] });
+      invalidatePublicData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
@@ -146,7 +149,7 @@ export default function PhotosManager() {
 
   const updatePhoto = async (photo: Photo) => {
     try {
-      const response = await fetch(`/admin/photos/${photo.id}`, {
+      await adminFetch(`/admin/photos/${photo.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -157,14 +160,9 @@ export default function PhotosManager() {
         }),
       });
 
-      if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.error || 'Update failed');
-      }
-
       await fetchPhotos();
       setEditingPhoto(null);
-      queryClient.invalidateQueries({ queryKey: ['destinations', selectedDestination] });
+      invalidatePublicData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     }
@@ -174,17 +172,12 @@ export default function PhotosManager() {
     if (!confirm('Delete this photo?')) return;
 
     try {
-      const response = await fetch(`/admin/photos/${id}`, {
+      await adminFetch(`/admin/photos/${id}`, {
         method: 'DELETE',
       });
 
-      if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.error || 'Delete failed');
-      }
-
       await fetchPhotos();
-      queryClient.invalidateQueries({ queryKey: ['destinations', selectedDestination] });
+      invalidatePublicData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     }
@@ -199,28 +192,22 @@ export default function PhotosManager() {
     const newPhotos = [...photos];
     [newPhotos[currentIndex], newPhotos[swapIndex]] = [newPhotos[swapIndex], newPhotos[currentIndex]];
 
-    // Update sort_order for both photos
-    newPhotos[currentIndex].sort_order = currentIndex;
-    newPhotos[swapIndex].sort_order = swapIndex;
+    // Renumber by position, stored values can have gaps or duplicates
+    const changed = newPhotos.flatMap((p, i) => (p.sort_order === i ? [] : [{ id: p.id, sort_order: i }]));
+    setPhotos(newPhotos.map((p, i) => ({ ...p, sort_order: i })));
 
-    setPhotos(newPhotos);
-
-    // Save to server
     try {
-      await Promise.all([
-        fetch(`/admin/photos/${newPhotos[currentIndex].id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sort_order: currentIndex }),
-        }),
-        fetch(`/admin/photos/${newPhotos[swapIndex].id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sort_order: swapIndex }),
-        }),
-      ]);
-      queryClient.invalidateQueries({ queryKey: ['destinations', selectedDestination] });
-    } catch (err) {
+      await Promise.all(
+        changed.map(({ id, sort_order }) =>
+          adminFetch(`/admin/photos/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sort_order }),
+          }),
+        ),
+      );
+      invalidatePublicData();
+    } catch {
       setError('Failed to update sort order');
       fetchPhotos(); // Revert on error
     }
@@ -291,7 +278,7 @@ export default function PhotosManager() {
                 <div key={photo.id} className="photo-card">
                   <div className="photo-preview">
                     <img
-                      src={`/api/images/${photo.thumb_url}`}
+                      src={photo.thumb_url}
                       alt={photo.caption_en || 'Photo'}
                       loading="lazy"
                     />

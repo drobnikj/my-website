@@ -41,7 +41,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Travels teaser
     'travels-teaser.emoji': '🌍',
     'travels-teaser.title': 'I also travel with a drone',
-    'travels-teaser.description': '13 destinations, 4 continents, 70 drone photos. Check out my interactive travel map.',
+    'travels-teaser.description': '13 destinations, 4 continents, 61 drone photos. Check out my interactive travel map.',
     'travels-teaser.cta': 'Explore my travels →',
 
     // Contact section
@@ -131,7 +131,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Travels teaser
     'travels-teaser.emoji': '🌍',
     'travels-teaser.title': 'Taky cestuji s dronem',
-    'travels-teaser.description': '13 destinací, 4 kontinenty, 70 fotek z dronu. Podívej se na moji interaktivní mapu cest.',
+    'travels-teaser.description': '13 destinací, 4 kontinenty, 61 fotek z dronu. Podívej se na moji interaktivní mapu cest.',
     'travels-teaser.cta': 'Prozkoumat moje cesty →',
 
     // Contact section
@@ -169,11 +169,11 @@ const translations: Record<Language, Record<string, string>> = {
     'travel.yosemite.name': 'Yosemite',
     'travel.yosemite.description': 'Žulové útesy, obří sekvoje a dechberoucí výhledy na údolí kalifornského klenotu.',
     'travel.silicon-valley.name': 'Silicon Valley',
-    'travel.silicon-valley.description': 'Technologická hlavní město světa — letecké pohledy na San Jose a Bay Area.',
+    'travel.silicon-valley.description': 'Technologické hlavní město světa — letecké pohledy na San Jose a Bay Area.',
     'travel.mexican-caribbean.name': 'Mexický Karibik',
     'travel.mexican-caribbean.description': 'Tyrkysové vody, starověké mayské ruiny, cenoty a bílé písečné pláže podél Riviéry Maya.',
     'travel.yucatan.name': 'Yucatán',
-    'travel.yucatan.description': 'Růžové lagunové plameniáky, mayské pyramidy a barevná koloniální města hluboko v mexickém vnitrozemí.',
+    'travel.yucatan.description': 'Laguny s růžovými plameňáky, mayské pyramidy a barevná koloniální města hluboko v mexickém vnitrozemí.',
     'travel.guatemala.name': 'Guatemala',
     'travel.guatemala.description': 'Sopky, mlhavé vysočiny, jezero Atitlán a starověké ruiny Tikalu z nebe.',
     'travel.ecuador.name': 'Ekvádor',

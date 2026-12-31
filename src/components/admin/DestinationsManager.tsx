@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { adminFetch } from '../../api/admin';
 import './DestinationsManager.css';
 
 interface Destination {
@@ -76,7 +77,7 @@ export default function DestinationsManager() {
     setError(null);
 
     try {
-      const response = await fetch('/admin/destinations', {
+      await adminFetch('/admin/destinations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -85,11 +86,6 @@ export default function DestinationsManager() {
           visited_to: formData.visited_to || null,
         }),
       });
-
-      if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.error || 'Failed to create destination');
-      }
 
       await fetchDestinations();
       queryClient.invalidateQueries({ queryKey: ['destinations'] });
@@ -110,16 +106,15 @@ export default function DestinationsManager() {
     setError(null);
 
     try {
-      const response = await fetch(`/admin/destinations/${editingId}`, {
+      await adminFetch(`/admin/destinations/${editingId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          visited_from: formData.visited_from || null,
+          visited_to: formData.visited_to || null,
+        }),
       });
-
-      if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.error || 'Failed to update destination');
-      }
 
       await fetchDestinations();
       queryClient.invalidateQueries({ queryKey: ['destinations'] });
@@ -139,14 +134,9 @@ export default function DestinationsManager() {
     }
 
     try {
-      const response = await fetch(`/admin/destinations/${id}`, {
+      await adminFetch(`/admin/destinations/${id}`, {
         method: 'DELETE',
       });
-
-      if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.error || 'Failed to delete destination');
-      }
 
       await fetchDestinations();
       queryClient.invalidateQueries({ queryKey: ['destinations'] });

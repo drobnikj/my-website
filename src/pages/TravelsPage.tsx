@@ -49,8 +49,7 @@ export default function TravelsPage() {
   // Transform API data to TravelPlace format
   const travelPlaces = useMemo(() => {
     if (!destinations) return [];
-    // A destination without a visible photo has nothing to show yet
-    return transformDestinationsToPlaces(destinations, language).filter((p) => p.photos.length > 0);
+    return transformDestinationsToPlaces(destinations, language);
   }, [destinations, language]);
 
   const totalPhotos = useMemo(

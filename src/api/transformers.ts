@@ -69,5 +69,8 @@ export function transformDestinationsToPlaces(
   destinations: DestinationResponse[],
   language: 'en' | 'cs',
 ): TravelPlace[] {
-  return destinations.map(d => transformDestinationToPlace(d, language));
+  // A destination without a visible photo has nothing to show on the cards or the map
+  return destinations
+    .filter(d => d.photos?.length)
+    .map(d => transformDestinationToPlace(d, language));
 }

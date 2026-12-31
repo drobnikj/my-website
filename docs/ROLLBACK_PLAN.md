@@ -24,6 +24,8 @@ Cloudflare Pages keeps a history of all deployments. You can rollback to any pre
 
 ## Database Migration Rollback
 
+> ⚠️ Before any production migration, [check what is pending](./DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations): `0004_seed.sql` deletes all destinations and photos.
+
 ### D1 Database
 
 D1 does not have built-in migration rollback. You need to manually write and apply reverse migrations.

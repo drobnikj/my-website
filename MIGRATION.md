@@ -42,9 +42,6 @@ functions/
 │       ├── index.ts                 → GET /api/destinations
 │       └── [id].ts                  → GET /api/destinations/:id
 └── types.d.ts
-
-worker/
-└── index.ts                         ⚠️ DEPRECATED - no longer used
 ```
 
 ## Development
@@ -69,9 +66,7 @@ The site is already deployed. See the [Deployment Guide](./docs/DEPLOYMENT.md).
 
 ## What Happened to the Worker?
 
-The `worker/` directory is **deprecated** and no longer used. The API logic has been migrated to Pages Functions in the `functions/api/` directory.
-
-You can safely delete `worker/` after verifying the Pages deployment works correctly.
+The old `worker/` directory has been removed. The API logic lives in Pages Functions in `functions/api/`.
 
 ## Pages Functions vs Workers
 

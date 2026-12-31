@@ -82,12 +82,12 @@ This project includes a `public/_routes.json` file that tells Cloudflare Pages w
 ```json
 {
   "version": 1,
-  "include": ["/api/*"],
+  "include": ["/api/*", "/admin/*"],
   "exclude": []
 }
 ```
 
-This ensures all `/api/*` requests are routed to Functions, while static assets are served directly without function invocations (saving costs).
+This ensures all `/api/*` and `/admin/*` requests are routed to Functions, while static assets are served directly without function invocations (saving costs).
 
 ## References
 

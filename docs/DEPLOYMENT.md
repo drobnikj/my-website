@@ -30,9 +30,21 @@ Cloudflare's Git integration builds and deploys the repository on every push. Me
 It does **not** run tests or D1 migrations:
 
 - Tests run separately in GitHub Actions (`test.yml`) and do not block the deployment.
-- Apply new migrations yourself with `npm run db:migrate:prod`.
+- Apply new migrations yourself with `npm run db:migrate:prod`, but [check pending migrations first](#%EF%B8%8F-before-running-production-migrations).
 
 The repository also has a `Deploy` workflow (`.github/workflows/deploy.yml`) that would deploy and migrate from GitHub Actions. It is currently failing, so do not rely on it.
+
+### ⚠️ Before running production migrations
+
+`migrations/0004_seed.sql` starts with `DELETE FROM photos; DELETE FROM destinations;`. If production D1 does not have it recorded as applied, applying migrations **deletes the existing data**. First list what is pending:
+
+```bash
+wrangler d1 migrations list my-website-db --remote
+```
+
+Do not apply if `0004_seed.sql` is listed and still contains the `DELETE` statements. This also applies to the `Deploy` workflow, which applies all pending migrations.
+
+Wrangler targets the `database_id` in `wrangler.toml`, so check that it matches the `DB` binding in the dashboard.
 
 ### Monitoring Deployment
 
@@ -69,7 +81,7 @@ npm run test
 # 2. Build frontend
 npm run build
 
-# 3. Apply migrations (if needed)
+# 3. Apply migrations (if needed; see the warning above about data loss)
 npm run db:migrate:prod
 
 # 4. Deploy to Cloudflare Pages (production when run from main)
@@ -87,7 +99,7 @@ curl https://drobnik.dev/api/health
 
 The Cloudflare deployment does not apply migrations. Only the `Deploy` workflow does, and it is currently failing.
 
-**Manual:**
+**Manual** ([check pending migrations first](#%EF%B8%8F-before-running-production-migrations)):
 
 ```bash
 # Production
@@ -139,11 +151,9 @@ UPDATE destinations SET new_field = 'default_value';
 1. Go to Pages → my-website → Settings → Environment variables
 2. Add variables for both **Production** and **Preview**
 
-**Required variables:**
+Pages ignores `wrangler.toml` here (it has no `pages_build_output_dir`), so production and preview configuration, including bindings, lives in the dashboard.
 
-- None currently (all config in `wrangler.toml`)
-
-**Optional variables:**
+The public site needs no variables. Admin endpoints reject writes unless at least one of these is set:
 
 - `ADMIN_API_KEY` — Secret key for admin API access
 - `CF_ACCESS_TEAM_DOMAIN` — Cloudflare Access team domain

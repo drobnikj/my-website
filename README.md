@@ -77,7 +77,7 @@ Personal travel photography website with dynamic photo management powered by Clo
 | `npm run build` | Build frontend for production |
 | `npm run deploy` | Build and deploy to Cloudflare Pages |
 | `npm run db:migrate:local` | Run D1 migrations locally |
-| `npm run db:migrate:prod` | Run D1 migrations in production |
+| `npm run db:migrate:prod` | Run D1 migrations in production ([check pending migrations first](./docs/DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations)) |
 | `npm run db:seed:local` | Seed local database with test data |
 | `npm run migrate:local` | Migrate photos to R2 and data to D1 (local) |
 | `npm run migrate:local:dry` | Dry-run local migration |
@@ -134,7 +134,7 @@ See [docs/TESTING.md](./docs/TESTING.md) for detailed testing guide.
 | `lat` | REAL | Latitude |
 | `lng` | REAL | Longitude |
 | `continent` | TEXT | Continent name |
-| `year` | INTEGER | Year visited |
+| `visited_at_year` | INTEGER | Year visited |
 | `created_at` | DATETIME | Created timestamp |
 | `updated_at` | DATETIME | Updated timestamp |
 
@@ -177,7 +177,7 @@ All endpoints support CORS and include proper error handling.
       "lat": 8.73,
       "lng": -74.55,
       "continent": "South America",
-      "year": 2024
+      "visited_at_year": 2024
     }
   ]
 }
@@ -210,7 +210,7 @@ The site (frontend + API) is a single Cloudflare Pages project named `my-website
 
 Cloudflare's Git integration builds and deploys it: a push to `main` goes to production, and pull requests get preview URLs. The D1 binding (`DB` → `my-website-db`) and R2 binding (`PHOTOS` → `my-website-photos`) are configured in the Cloudflare dashboard.
 
-D1 migrations are not applied by that deployment. Run `npm run db:migrate:prod` when a change adds one.
+D1 migrations are not applied by that deployment. Run `npm run db:migrate:prod` when a change adds one, but [check pending migrations first](./docs/DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations): `0004_seed.sql` deletes all destinations and photos.
 
 See the [Deployment Guide](./docs/DEPLOYMENT.md) for details and [Cloudflare Setup](./CLOUDFLARE_SETUP.md) for the bindings.
 
@@ -226,18 +226,14 @@ See the [Deployment Guide](./docs/DEPLOYMENT.md) for details and [Cloudflare Set
 │   │       └── [id].ts         # GET /api/destinations/:id
 │   └── types.d.ts
 ├── migrations/           # D1 database migrations
-│   └── 0001_initial_schema.sql
 ├── public/               # Static assets
 │   └── travel-map/       # Photo files
-├── scripts/              # Build & utility scripts
-│   └── seed-local-db.ts  # Local DB seeding
+├── scripts/              # Build, test & migration scripts
 ├── src/                  # Frontend source code
 │   ├── components/       # React components
 │   ├── data/             # Static data (travels.ts)
 │   └── main.tsx          # React entry point
-├── worker/               # ⚠️  DEPRECATED (see MIGRATION.md)
-│   └── index.ts          # Old Worker code (no longer used)
-├── wrangler.toml         # Cloudflare Pages config
+├── wrangler.toml         # Wrangler config (not read by Pages)
 ├── vite.config.ts        # Vite config (with API proxy)
 └── package.json          # Dependencies & scripts
 ```

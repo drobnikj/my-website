@@ -110,20 +110,23 @@ export default function PhotosManager() {
       return;
     }
 
+    setError(null);
+    const failures: string[] = [];
     let sortOrder = Math.max(-1, ...photos.map(p => p.sort_order)) + 1;
     for (const file of files) {
       if (!file.type.startsWith('image/')) {
-        setError(`${file.name} is not an image file`);
+        failures.push(`${file.name} is not an image file`);
         continue;
       }
 
-      await uploadPhoto(file, sortOrder++);
+      const failure = await uploadPhoto(file, sortOrder++);
+      if (failure) failures.push(`${file.name}: ${failure}`);
     }
+    if (failures.length) setError(failures.join(', '));
   };
 
-  const uploadPhoto = async (file: File, sortOrder: number) => {
+  const uploadPhoto = async (file: File, sortOrder: number): Promise<string | null> => {
     setUploading(true);
-    setError(null);
 
     try {
       const formData = new FormData();
@@ -140,8 +143,9 @@ export default function PhotosManager() {
 
       await fetchPhotos();
       invalidatePublicData();
+      return null;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error');
+      return err instanceof Error ? err.message : 'Unknown error';
     } finally {
       setUploading(false);
     }

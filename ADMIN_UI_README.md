@@ -35,7 +35,7 @@ The admin interface is available at `/admin` and is protected by:
    ADMIN_API_KEY="your-key-here"
    ```
 
-**Note:** The middleware will check for API key in `Authorization` header, but for browser access, Cloudflare Access is recommended.
+**In the browser:** without Cloudflare Access, `/admin` shows a sign-in form. Enter the `ADMIN_API_KEY` value; it is kept for the current tab and sent in the `Authorization` header.
 
 ## 📱 Features
 

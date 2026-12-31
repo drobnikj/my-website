@@ -12,6 +12,12 @@ export default defineConfig({
         changeOrigin: true,
         timeout: 30000,
       },
+      // Admin API only; "/admin" itself is the page served by Vite
+      '^/admin/.+': {
+        target: 'http://localhost:8788',
+        changeOrigin: true,
+        timeout: 30000,
+      },
     },
   },
 });

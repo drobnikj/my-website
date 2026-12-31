@@ -49,7 +49,8 @@ export default function TravelsPage() {
   // Transform API data to TravelPlace format
   const travelPlaces = useMemo(() => {
     if (!destinations) return [];
-    return transformDestinationsToPlaces(destinations, language);
+    // A destination without a visible photo has nothing to show yet
+    return transformDestinationsToPlaces(destinations, language).filter((p) => p.photos.length > 0);
   }, [destinations, language]);
 
   const totalPhotos = useMemo(
@@ -65,7 +66,7 @@ export default function TravelsPage() {
   const { data: allDestinations } = useDestinations();
   const availableYears = useMemo(() => {
     if (!allDestinations) return [];
-    return [...new Set(allDestinations.map((d) => d.year))].sort((a, b) => b - a);
+    return [...new Set(allDestinations.filter((d) => d.photos?.length).map((d) => d.year))].sort((a, b) => b - a);
   }, [allDestinations]);
 
   const stats = useMemo(

@@ -24,7 +24,7 @@ Cloudflare Pages keeps a history of all deployments. You can rollback to any pre
 
 ## Database Migration Rollback
 
-> ⚠️ Before any production migration, [check what is pending](./DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations): `0004_seed.sql` deletes all destinations and photos.
+> ⚠️ Before any production migration, [check what is pending](./DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations): a pending seed migration that contains `DELETE` statements would wipe existing data.
 
 ### D1 Database
 

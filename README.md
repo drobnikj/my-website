@@ -210,7 +210,7 @@ The site (frontend + API) is a single Cloudflare Pages project named `my-website
 
 Cloudflare's Git integration builds and deploys it: a push to `main` goes to production, and pull requests get preview URLs. The D1 binding (`DB` → `my-website-db`) and R2 binding (`PHOTOS` → `my-website-photos`) are configured in the Cloudflare dashboard.
 
-D1 migrations are not applied by that deployment. Run `npm run db:migrate:prod` when a change adds one, but [check pending migrations first](./docs/DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations): `0004_seed.sql` deletes all destinations and photos.
+D1 migrations are not applied by that deployment. Run `npm run db:migrate:prod` when a change adds one, but [check pending migrations first](./docs/DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations): a pending seed migration that contains `DELETE` statements would wipe existing data.
 
 See the [Deployment Guide](./docs/DEPLOYMENT.md) for details and [Cloudflare Setup](./CLOUDFLARE_SETUP.md) for the bindings.
 

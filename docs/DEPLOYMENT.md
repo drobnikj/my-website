@@ -36,13 +36,13 @@ The repository also has a `Deploy` workflow (`.github/workflows/deploy.yml`) tha
 
 ### ⚠️ Before running production migrations
 
-`migrations/0004_seed.sql` starts with `DELETE FROM photos; DELETE FROM destinations;`. If production D1 does not have it recorded as applied, applying migrations **deletes the existing data**. First list what is pending:
+If a migration that production D1 has not recorded as applied contains `DELETE` statements (such as `DELETE FROM photos; DELETE FROM destinations;` in a seed), applying migrations **deletes the existing data**. First list what is pending:
 
 ```bash
 wrangler d1 migrations list my-website-db --remote
 ```
 
-Do not apply if `0004_seed.sql` is listed and still contains the `DELETE` statements. This also applies to the `Deploy` workflow, which applies all pending migrations.
+Open each listed file, including `0004_seed.sql`, and do not apply if it contains `DELETE` statements you do not intend to run. This also applies to the `Deploy` workflow, which applies all pending migrations.
 
 Wrangler targets the `database_id` in `wrangler.toml`, so check that it matches the `DB` binding in the dashboard.
 

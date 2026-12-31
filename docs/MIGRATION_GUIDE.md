@@ -2,7 +2,7 @@
 
 This guide explains how to migrate photo data from the git repository to Cloudflare D1 (database) and R2 (object storage).
 
-> ⚠️ Before any production migration, [check what is pending](./DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations): `0004_seed.sql` deletes all destinations and photos.
+> ⚠️ Before any production migration, [check what is pending](./DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations): a pending seed migration that contains `DELETE` statements would wipe existing data.
 
 ## Overview
 

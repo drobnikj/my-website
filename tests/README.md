@@ -119,6 +119,6 @@ test('my feature works', async ({ page }) => {
 Tests run automatically in GitHub Actions:
 
 - **On PR:** All tests must pass
-- **On main push:** Full test suite before deployment
+- **On main push:** Full test suite (does not block the Cloudflare deployment)
 
 See `.github/workflows/test.yml` and `.github/workflows/deploy.yml`.

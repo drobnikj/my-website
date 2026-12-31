@@ -8,7 +8,7 @@
     "dev:frontend": "vite",
     "dev:functions": "wrangler pages dev dist --d1 DB=my-website-db --r2 PHOTOS=my-website-photos --port 8788 --persist-to .wrangler/state",
     "build": "tsc -b && vite build",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=my-website",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "npm run test:api && npm run test:e2e",

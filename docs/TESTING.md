@@ -168,7 +168,7 @@ npx playwright show-trace test-results/path-to-trace.zip
 Tests run automatically on:
 
 1. **Pull Requests** — All tests must pass before merge
-2. **Main branch push** — Full test suite before deployment
+2. **Main branch push** — Full test suite (runs alongside the Cloudflare deployment, does not block it)
 
 ### GitHub Actions Workflow
 
@@ -370,8 +370,3 @@ open coverage/index.html
 - [Playwright Docs](https://playwright.dev/)
 - [Cloudflare Workers Testing](https://developers.cloudflare.com/workers/testing/vitest-integration/)
 - [Testing Best Practices](https://testingjavascript.com/)
-
----
-
-**Last Updated:** 2024-03-23  
-**Owner:** @kejw05

@@ -22,19 +22,9 @@ Cloudflare Pages keeps a history of all deployments. You can rollback to any pre
 
 **⏱️ Rollback time:** ~30 seconds (instant)
 
-### CLI Rollback
-
-You can also rollback using Wrangler CLI:
-
-```bash
-# List recent deployments
-wrangler pages deployment list --project-name=my-website
-
-# Promote a specific deployment
-wrangler pages deployment tail <DEPLOYMENT_ID> --project-name=my-website
-```
-
 ## Database Migration Rollback
+
+> ⚠️ Before any production migration, [check what is pending](./DEPLOYMENT.md#%EF%B8%8F-before-running-production-migrations): a pending seed migration that contains `DELETE` statements would wipe existing data.
 
 ### D1 Database
 
@@ -139,7 +129,7 @@ git reset --hard <GOOD_COMMIT_SHA>
 git push origin main --force
 ```
 
-This will trigger automatic redeployment via GitHub Actions.
+Cloudflare Pages redeploys `main` automatically. Migrations are not rolled back or applied by this.
 
 ## Emergency Rollback Checklist
 
@@ -159,7 +149,7 @@ Use this checklist during an incident:
 - [ ] **Execute rollback**
   - [ ] Rollback Cloudflare Pages deployment (see above)
   - [ ] If needed: Apply reverse migration to D1
-  - [ ] Verify health check: `curl https://my-website.pages.dev/api/health`
+  - [ ] Verify health check: `curl https://drobnik.dev/api/health`
 
 - [ ] **Verify recovery**
   - [ ] Check website loads correctly
@@ -213,7 +203,7 @@ Set up alerts to catch issues early:
 
 Best practices to minimize rollback needs:
 
-- ✅ **Run tests before deploy** (automated in CI/CD)
+- ✅ **Run tests before deploy** (CI does not block the Cloudflare deployment)
 - ✅ **Test migrations locally** before production
 - ✅ **Use feature flags** for risky changes
 - ✅ **Deploy during low-traffic hours**
@@ -228,8 +218,3 @@ In case of emergency:
 - **Cloudflare Status**: https://www.cloudflarestatus.com/
 - **Cloudflare Support**: https://support.cloudflare.com/ (requires paid plan for live support)
 - **GitHub Issues**: Create issue in repository for tracking
-
----
-
-**Last Updated:** 2024-03-23  
-**Owner:** @kejw05

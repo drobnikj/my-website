@@ -42,9 +42,6 @@ functions/
 │       ├── index.ts                 → GET /api/destinations
 │       └── [id].ts                  → GET /api/destinations/:id
 └── types.d.ts
-
-worker/
-└── index.ts                         ⚠️ DEPRECATED - no longer used
 ```
 
 ## Development
@@ -65,43 +62,11 @@ npm run deploy
 
 ## Production Setup
 
-Before deploying to production:
-
-1. **Create D1 database:**
-   ```bash
-   wrangler d1 create my-website-db
-   # Copy the database_id from output
-   ```
-
-2. **Create R2 bucket:**
-   ```bash
-   wrangler r2 bucket create my-website-photos
-   ```
-
-3. **Update wrangler.toml:**
-   - Uncomment the production bindings
-   - Replace `REPLACE_WITH_ACTUAL_DATABASE_ID` with the real database_id
-
-4. **Run migrations:**
-   ```bash
-   npm run db:migrate:prod
-   ```
-
-5. **Configure bindings in Cloudflare dashboard:**
-   - Go to: Pages project > Settings > Functions
-   - Add D1 binding: `DB` → `my-website-db`
-   - Add R2 binding: `PHOTOS` → `my-website-photos`
-
-6. **Deploy:**
-   ```bash
-   npm run deploy
-   ```
+The site is already deployed. See the [Deployment Guide](./docs/DEPLOYMENT.md).
 
 ## What Happened to the Worker?
 
-The `worker/` directory is **deprecated** and no longer used. The API logic has been migrated to Pages Functions in the `functions/api/` directory.
-
-You can safely delete `worker/` after verifying the Pages deployment works correctly.
+The old `worker/` directory has been removed. The API logic lives in Pages Functions in `functions/api/`.
 
 ## Pages Functions vs Workers
 

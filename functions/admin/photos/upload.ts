@@ -15,6 +15,12 @@
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
+const EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
 /**
  * Generate a simple blur placeholder (10x10 px base64-encoded image)
  * In production, use a proper image processing library
@@ -157,10 +163,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       );
     }
 
-    // Validate image type
-    if (!imageFile.type.startsWith('image/')) {
+    // Validate image type. SVG is excluded on purpose, it can carry scripts.
+    const thumbFile = files.get('thumb');
+    if (!EXTENSIONS[imageFile.type] || (thumbFile && thumbFile.type !== imageFile.type)) {
       return Response.json(
-        { error: 'File must be an image' },
+        { error: 'File must be a JPEG, PNG or WebP image' },
         { status: 400 }
       );
     }
@@ -169,7 +176,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // Note: crypto.randomUUID() is cryptographically secure and prevents race conditions
     // that could occur with sequential ID generation or timestamp-based IDs
     const photoId = crypto.randomUUID();
-    const ext = imageFile.name.split('.').pop() || 'jpg';
+    const ext = EXTENSIONS[imageFile.type];
 
     // Process image (generate full, thumb, blur variants)
     const processed = await processImage(imageFile.data);
@@ -186,7 +193,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
             contentType: imageFile.type,
           },
         }),
-        env.PHOTOS.put(thumbKey, processed.thumb, {
+        env.PHOTOS.put(thumbKey, thumbFile?.data ?? processed.thumb, {
           httpMetadata: {
             contentType: imageFile.type,
           },

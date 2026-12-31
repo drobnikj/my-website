@@ -20,7 +20,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env }) => {
   try {
     // Cloudflare Pages catch-all [[key]] returns an array
     const keyParts = params.key as string | string[];
-    const key = Array.isArray(keyParts) ? keyParts.join('/') : keyParts;
+    const rawKey = Array.isArray(keyParts) ? keyParts.join('/') : keyParts;
+    const key = rawKey;
 
     if (!key || typeof key !== 'string') {
       return new Response('Invalid image key', {
@@ -29,8 +30,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env }) => {
       });
     }
 
-    // Fetch from R2
-    const object = await env.PHOTOS.get(key);
+    // Fetch from R2. A name with a space (e.g. "DJI_0022 2.webp") may be stored
+    // either as is or URL-encoded, depending on the tool that uploaded it.
+    const decoded = decodeURIComponent(key);
+    let object: R2ObjectBody | null = null;
+    for (const candidate of new Set([key, decoded, encodeURI(decoded)])) {
+      object = await env.PHOTOS.get(candidate);
+      if (object) break;
+    }
 
     if (!object) {
       return new Response('Image not found', {

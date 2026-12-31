@@ -9,6 +9,7 @@ dist
 
 # Generated files
 migrations/seed.sql
+.wrangler/seed.sql
 
 # Test artifacts
 coverage/

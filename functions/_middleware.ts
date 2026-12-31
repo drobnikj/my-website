@@ -225,7 +225,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const url = new URL(request.url);
 
   // Only protect /admin/* routes
-  if (!url.pathname.startsWith('/admin/')) {
+  // "/admin/" is the page itself, not an API route
+  if (!url.pathname.startsWith('/admin/') || url.pathname === '/admin/') {
     return next();
   }
 

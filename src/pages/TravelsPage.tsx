@@ -65,7 +65,7 @@ export default function TravelsPage() {
   const { data: allDestinations } = useDestinations();
   const availableYears = useMemo(() => {
     if (!allDestinations) return [];
-    return [...new Set(allDestinations.map((d) => d.year))].sort((a, b) => b - a);
+    return [...new Set(allDestinations.filter((d) => d.photos?.length).map((d) => d.year))].sort((a, b) => b - a);
   }, [allDestinations]);
 
   const stats = useMemo(
